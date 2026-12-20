@@ -608,8 +608,8 @@ function sinModal(date){
  const ok=el('button','Confirm','sx-ok',()=>{close();quick(date,{smoke:on.smoke?0:1,porn:on.porn?0:1,mast:on.mast?0:1,alc:n})});
  c.append(x,g,ok);o.append(c);o.onclick=e=>{if(e.target==o)close()};document.body.append(o);paint();
 }
-let RET=null,RETK=null,OPEN=true;document.addEventListener('pointerdown',()=>{OPEN=false},true);
-function dayView(date,still){RET=date;
+let RET=null,RETK=null,SELK=null;
+function dayView(date,still){RET=date;SELK=date;
  const a=days[date]||{},box=el('div',null,'q'),next=Q.findIndex(([k])=>!has(a,k)),isToday=date==key(new Date()),dt=new Date(date+'T12:00');
  const head=el('div');head.style.cssText='display:flex;flex-direction:column;gap:4px';
  const top=el('h1',isToday?'Today':dt.toLocaleDateString('en-GB',{weekday:'long'}));top.style.cssText='display:flex;align-items:center;gap:10px;min-height:2.8rem';
@@ -938,7 +938,7 @@ function backupUI(){
  const dmw=el('div');dmw.style.cssText='margin-top:16px;padding-top:12px;border-top:1px solid #333';const dmb=el('button',DEMO?'Back to my data':'Load demo data','',()=>{close();DEMO?demoOff():demoOn()});dmw.append(el('p',DEMO?'You are looking at demo data.':'Made-up data to try the milestone animations. Your own data is not touched.'),col2(dmb));
  c.append(el('h2','Backup'),el('p',nDays()+(nDays()==1?' day':' days')),col2(dl,up),det,dmw,msg,col2(x),fi);
  o.append(c);o.onclick=e=>{if(e.target==o)close()};document.body.append(o)}
-function rulesView(back){const bf=typeof back=='function'?back:null;
+function rulesView(back,toSt){const bf=typeof back=='function'?back:null;
  const b=el('div',null,'q');b.style.gap='6px';
  const H=t=>{const e=el('h2',t);e.style.margin='18px 0 4px';return e},N=t=>{const e=el('p',t);e.style.cssText='opacity:.7;font-size:.9rem;margin:2px 0 6px';return e};
  const R=(l,v,c)=>{const r=el('div',null,'row');r.style.padding='7px 14px';const s=el('span',l),t=el('b',v);if(c)t.style.color=c;r.append(s,t);return r};
@@ -981,7 +981,7 @@ function rulesView(back){const bf=typeof back=='function'?back:null;
  const sp=el('div');sp.style.height='150px';b.append(sp);
  const bk=el('div');bk.style.cssText='position:fixed;left:0;right:0;bottom:0;z-index:40;background:#000;display:flex;flex-direction:column;gap:8px;padding:12px 20px calc(12px + env(safe-area-inset-bottom))';
  bk.append(el('button','Streaks','',()=>sh.scrollIntoView({block:'start',behavior:'instant'})),el('button','Back','',()=>bf?bf():home()));
- show(b,bk);{const top=sh.getBoundingClientRect().top+scrollY,sH=document.documentElement.scrollHeight;sp.style.height=Math.max(150,150+top-16-(sH-innerHeight))+'px';sh.style.scrollMarginTop='16px'}
+ show(b,bk);{const top=sh.getBoundingClientRect().top+scrollY,sH=document.documentElement.scrollHeight;sp.style.height=Math.max(150,150+top-16-(sH-innerHeight))+'px';sh.style.scrollMarginTop='16px';if(toSt)sh.scrollIntoView({block:'start',behavior:'instant'})}
 }
 const SPEC=v=>{v=Math.max(1,Math.min(10,+v||1));const i=Math.min(10,Math.floor(v+1e-9)),f=i>=10?0:Math.min(1,v-i)*.2,A=TC[i-1],B=TC[Math.min(i,9)],q=x=>[1,3,5].map(o=>parseInt(x.substr(o,2),16)),a=q(A),b=q(B);return 'rgb('+a.map((t,j)=>Math.round(t+(b[j]-t)*f)).join(',')+')'};
 let SCC=new Map;
@@ -1054,7 +1054,7 @@ function dayPanel(cal,small,opts){
  else{top.style.cssText='display:flex;justify-content:space-between;align-items:center;gap:12px;height:2.8rem;overflow:hidden';
  dl.style.cssText='font-size:1.1rem;font-weight:700;letter-spacing:-.01em';
  st.style.cssText='font-weight:800;text-align:right;line-height:1';
- top.append(dl,st);inner.append(top,btn,rbtn);btn.style.cssText='width:100%;margin-top:12px';rbtn.style.cssText='width:100%;margin-top:8px'}
+ top.append(dl,st);inner.append(top)}
  wrap.append(inner);
  let cur=null,curK=null,ZC=10;
  const ring=document.createElement('div');ring.className='selr';if(small){ring.style.borderWidth='1px';ring.style.borderRadius='2px'}cal.append(ring);cal.style.position='relative';
@@ -1080,18 +1080,18 @@ function dayPanel(cal,small,opts){
  const fill=k=>{
   const fut=k>key(new Date()),a=days[k];
   dl.textContent=new Date(k+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'});
-  let t,col,sz=small?'':'1.5rem',bt='Log',show=true;
+  let t,col,sz=small?'':'1.5rem',bt='Open',show=true;
   if(fut){t='N/A';col='#222';show=false}
   else if(!a||!Object.keys(a).length){t='No log';col='#8a8a90';sz=small?'':'1.2rem'}
   else if(!done(k)){t='Finish log';col='#8a8a90';sz=small?'':'1.2rem'}
   else{const v=val(a,k);t=v.toFixed(1);col=SPEC(v);sz=small?'':'2.4rem';bt='Open'}
   st.textContent=t;st.style.color=col;st.style.fontSize=sz;
-  if(small){btn.textContent=bt;btn.disabled=!show;btn.style.opacity=show?'':'.3';btn.onclick=()=>{SLIDE=true;dayView(k)}}else{const has=!!a&&Object.keys(a).length,oK=()=>{SLIDE=true;dayView(k)},rK=()=>resetDay(k,()=>home()),A=fut?['Show year',opts.year]:has?[done(k)?'Open':'Log',oK]:['Log',oK],B=fut?['Rules',opts.rules]:has?['Reset',rK]:['Show year',opts.year];btn.textContent=A[0];btn.onclick=A[1];rbtn.textContent=B[0];rbtn.onclick=B[1];opts.hide(A[0]=='Show year'||B[0]=='Show year',B[0]=='Rules')}};
+  if(small){btn.textContent=bt;btn.disabled=!show;btn.style.opacity=show?'':'.3';btn.onclick=()=>{SLIDE=true;dayView(k)}}else{const has=!!a&&Object.keys(a).length;st.style.cursor=fut?'':'pointer';st.onclick=fut?null:()=>{SLIDE=true;dayView(k)};opts.upd(k,fut,has)}};
  let stream=null;
  const stopStream=fl=>{if(!stream)return;stream.t.forEach(clearTimeout);if(fl&&stream.rem>.01)BF(...stream.a,stream.rem,true);stream=null};
  const startStream=a=>{stopStream(false);const st=stream={a,rem:1,t:[]};window.__lb=performance.now();const parts=[[0,.3],[60,.2],[120,.2],[200,.15],[280,.15]];parts.forEach(([d,f])=>{const go=()=>{if(stream!==st)return;st.rem-=f;BF(...a,f,true)};if(d==0)go();else st.t.push(setTimeout(go,d))})};
  const focus=(c,mode)=>{
-  const k=c.dataset.k;
+  const k=c.dataset.k;SELK=k;
   if(mode==='down')stopStream(false);else stopStream(true);
   if(cur&&cur!==c){const o=cur;o.classList.remove('fx','hold','pg','pg2');if(!small){o.classList.add('pgo');clearTimeout(o._t);o._t=setTimeout(()=>o.classList.remove('pgo','sh'),1400)}}
   cur=c;curK=k;clearTimeout(c._t);clearTimeout(c._ht);c._ft=performance.now();c.style.zIndex=++ZC;
@@ -1106,16 +1106,15 @@ function dayPanel(cal,small,opts){
  let down=false,CR=null,QT=false;
  const deselect=()=>{stopStream(false);clearTimeout(focus._ft2);focus._pk=null;if(cur)cur.classList.remove('fx','hold','pg','pg2','pgo','sh');cur=null;curK=null;ring.style.transition='none';ring.style.opacity=0;shown=false;wrap.classList.remove('on');wrap.style.display='';if(opts)opts.hide(false,false)};
  cal.classList.add('br');
- cal.addEventListener('pointerdown',e=>{let b=hit(e);if(!b&&!small){if(cur)deselect();return}down=true;moved=false;dirty=false;build();if(!b){const r0=cal.getBoundingClientRect(),qx=e.clientX-r0.left,qy=e.clientY-r0.top;let bd=1e9,rt=null;for(const g of geo){const dd=Math.abs(g.y-qy);if(dd<bd){bd=dd;rt=g.t}}bd=1e9;for(const g of geo){if(g.t!==rt)continue;const dd=Math.abs(g.x-qx);if(dd<bd){bd=dd;b=g.c}}if(!b){down=false;return}}cal.classList.add('drag');const r=cal.getBoundingClientRect();CR=r;fx=e.clientX-r.left;fy=e.clientY-r.top;try{cal.setPointerCapture(e.pointerId)}catch(_){}focus(b,'down');
+ cal.addEventListener('pointerdown',e=>{let b=hit(e);if(!b&&!small)return;down=true;moved=false;dirty=false;build();if(!b){const r0=cal.getBoundingClientRect(),qx=e.clientX-r0.left,qy=e.clientY-r0.top;let bd=1e9,rt=null;for(const g of geo){const dd=Math.abs(g.y-qy);if(dd<bd){bd=dd;rt=g.t}}bd=1e9;for(const g of geo){if(g.t!==rt)continue;const dd=Math.abs(g.x-qx);if(dd<bd){bd=dd;b=g.c}}if(!b){down=false;return}}cal.classList.add('drag');const r=cal.getBoundingClientRect();CR=r;fx=e.clientX-r.left;fy=e.clientY-r.top;try{cal.setPointerCapture(e.pointerId)}catch(_){}focus(b,'down');
   if(!shown){ring.style.transition='none';rx=tx;ry=ty;put(rx,ry);void ring.offsetWidth;ring.style.opacity=1;shown=true;ring.style.transition=FOL;fast=true;free=0}
   else{ring.style.transition=SPR;fast=false;rx=tx;ry=ty;put(tx,ty);free=performance.now()+(small?80:380)}
   cancelAnimationFrame(raf);raf=requestAnimationFrame(loop)});
  cal.addEventListener('pointermove',e=>{if(!down)return;const r=CR||cal.getBoundingClientRect();fx=e.clientX-r.left;fy=e.clientY-r.top;dirty=true;clearTimeout(snapT);snapT=setTimeout(snapNow,90)});
  ['pointerup','pointercancel'].forEach(t=>cal.addEventListener(t,()=>{down=false;const c=cur;if(!c)return;if(focus._pk){clearTimeout(focus._ft2);fill(focus._pk);focus._pk=null}stopStream(false);cal.classList.remove('drag');clearTimeout(snapT);cancelAnimationFrame(raf);ring.style.transition=SPR;const [qx,qy]=cen(c);put(qx,qy);clearTimeout(c._ht);const tap=performance.now()-(c._ft||0)<220;c.classList.remove('hold');if(tap&&c.animate&&!reduce){const hs=parseFloat(c.style.getPropertyValue('--hs'))||(small?1.5:1.3);c.animate([{transform:'scale('+(1+(hs-1)*.4)+')'},{transform:'scale('+(hs*1.03)+')',offset:.35},{transform:'scale(.98)',offset:.68},{transform:'scale(1.06)'}],{duration:320,easing:'cubic-bezier(.3,.7,.4,1)'})}}));
  cal.addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest&&e.target.closest(SEL);if(b)focus(b)}});
- if(small){const ty0=YV,tk0=RETK&&RETK.slice(0,4)==String(ty0)?RETK:ty0==new Date().getFullYear()?key(new Date()):ty0+'-01-01',c0=cal.querySelector('i[data-k="'+tk0+'"]');if(c0){cur=c0;curK=tk0;c0.classList.add('fx');c0.style.zIndex=++ZC;fill(tk0);wrap.classList.add('on');wrap.place=()=>{build();const g=GM.get(c0);if(!g)return;const a=days[tk0],dn=!!a&&done(tk0),s=dn?Math.floor(val(a,tk0)+1e-9):0;tint(c0,s,!!a&&!dn);rx=tx=g.x;ry=ty=g.y;ring.style.transition='none';put(rx,ry);void ring.offsetWidth;ring.style.opacity=1;shown=true;ring.style.transition=SPR}}}
- if(!small){const od=e=>{if(!cal.isConnected){document.removeEventListener('pointerdown',od);return}if(!cur)return;const t=e.target;if(cal.contains(t)||wrap.contains(t))return;for(let n=t;n&&n!==document.documentElement;n=n.parentElement){if(n.onclick||(n.matches&&n.matches('button,a,input,select,textarea,label,canvas,[role=button],.slw')))return}deselect()};document.addEventListener('pointerdown',od)}
- if(!small&&RETK){const c1=cal.querySelector('[data-k="'+RETK+'"]');if(c1)wrap.place=()=>{build();QT=true;try{focus(c1)}finally{QT=false}rx=tx;ry=ty;ring.style.transition='none';put(rx,ry);void ring.offsetWidth;ring.style.opacity=1;shown=true;ring.style.transition=SPR}}
+ if(small){const ty0=YV,tk0=SELK&&SELK.slice(0,4)==String(ty0)?SELK:ty0==new Date().getFullYear()?key(new Date()):ty0+'-01-01',c0=cal.querySelector('i[data-k="'+tk0+'"]');if(c0){cur=c0;curK=tk0;c0.classList.add('fx');c0.style.zIndex=++ZC;fill(tk0);wrap.classList.add('on');wrap.place=()=>{build();const g=GM.get(c0);if(!g)return;const a=days[tk0],dn=!!a&&done(tk0),s=dn?Math.floor(val(a,tk0)+1e-9):0;tint(c0,s,!!a&&!dn);rx=tx=g.x;ry=ty=g.y;ring.style.transition='none';put(rx,ry);void ring.offsetWidth;ring.style.opacity=1;shown=true;ring.style.transition=SPR}}}
+ if(!small){const k0=SELK&&/^\d{4}-\d\d-\d\d$/.test(SELK)?SELK:key(new Date()),c1=cal.querySelector('[data-k="'+k0+'"]');wrap.place=()=>{build();if(c1){QT=true;try{focus(c1)}finally{QT=false}rx=tx;ry=ty;ring.style.transition='none';put(rx,ry);void ring.offsetWidth;ring.style.opacity=1;shown=true;ring.style.transition=SPR}else{SELK=k0;fill(k0);wrap.style.display='grid';void wrap.offsetHeight;wrap.classList.add('on')}}}
  return wrap
 }
 let FXP=[],FXC=null,FXR=0;
@@ -1210,7 +1209,7 @@ function yearMap(y){
     if(k==tk)c.style.boxShadow='inset 0 0 0 1px #fff'}
    w.append(c)}}
  return w}
-function home(fresh){HIDE=null;RETK=RET||(OPEN&&!DEMO?key(new Date()):null);RET=null;if(RETK&&!yearMode){const d=new Date(RETK+'T12:00');if(d.getFullYear()!=view.getFullYear()||d.getMonth()!=view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1)}
+function home(fresh){HIDE=null;RETK=RET;RET=null;if(RETK&&!yearMode){const d=new Date(RETK+'T12:00');if(d.getFullYear()!=view.getFullYear()||d.getMonth()!=view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1)}
  sel.clear();selBar();
  const y=yearMode?YV:view.getFullYear(),m=view.getMonth(),name=i=>new Date(y,i,1).toLocaleString('en-GB',{month:yearMode?'short':'long'});
  const move=n=>()=>{if(yearMode)YV=y+n;else view=new Date(y,m+n,1);home()};
@@ -1227,11 +1226,14 @@ function home(fresh){HIDE=null;RETK=RET||(OPEN&&!DEMO?key(new Date()):null);RET=
   const n=el('span',String(i));n.style.cssText=yearMode?'font-weight:700;min-width:1.3em':'font-size:.9rem;font-weight:700;color:#eee;min-width:1.2em';
   const t=el('span',LW[i]||'');t.style.cssText=yearMode?'font-size:.9rem;opacity:.7':'font-size:.8rem;color:#8a8a90';
   row.append(c,n,t);lg.append(row)}
- const bar=el('div');bar.style.cssText='display:flex;flex-direction:column;gap:8px';
- const tb=el('button',yearMode?'Show month':'Show year','',()=>{if(yearMode)slideOut(()=>{yearMode=false;home()},-1);else{yearMode=true;YV=view.getFullYear();SLIDEL=true;home()}});const rb=el('button','Rules','',rulesView);if(!yearMode)bar.append(tb);bar.append(rb,el('button','Back up my data','',backupUI));
+ const bar=el('div');bar.style.cssText='display:flex;flex-direction:column;gap:8px';const mk=(t,f)=>el('button',t,'',f),FL='display:flex;flex-direction:column;gap:8px',b1=el('div'),b2=el('div');b1.style.cssText=FL+';margin-top:-18px';b2.style.cssText=FL+';margin-top:4px';const toYear=()=>{yearMode=true;YV=view.getFullYear();SLIDEL=true;home()};
+ const tb=el('button',yearMode?'Show month':'Show year','',()=>{if(yearMode)slideOut(()=>{yearMode=false;home()},-1);else{yearMode=true;YV=view.getFullYear();SLIDEL=true;home()}});const rb=el('button','Rules','',rulesView);bar.append(rb,el('button','Backup','',backupUI));
   bar.style.marginTop='4px';const spc=el('div');spc.style.display='none';bar.append(spc);const hw=el('div');hw.style.cssText='display:flex;flex-direction:column;gap:30px';
- SCC=new Map;const dp=dayPanel(cal,yearMode,yearMode?null:{year:()=>tb.click(),rules:rulesView,hide:(a,b)=>{tb.style.display=a?'none':'';rb.style.display=b?'none':'';const q=(a?1:0)+(b?1:0);spc.style.display=q?'':'none';spc.style.height=(q*58-8)+'px'}});
- if(yearMode&&dp){const tp=dp.querySelector('.dpi>div');tp.style.minHeight='30px';tp.style.marginTop='-20px';tp.style.marginBottom='-22px';tp.style.paddingTop=tp.style.paddingBottom='3px';hw.append(nav,tp,cal,dp)}else{hw.append(nav,cal);if(dp)hw.append(dp)}if(yearMode){tb.style.marginTop='-20px';hw.append(tb)}hw.append(lg,bar);show(hw);if(dp&&dp.place)dp.place();if(SLIDEL){SLIDEL=false;slideIn(-1)}if(!yearMode){try{links(cal,y,m);idleSpark(cal)}catch(e){}}
+ SCC=new Map;const upd=(k,fut,has)=>{const oK=()=>{SLIDE=true;dayView(k)};b1.replaceChildren(...(fut?[mk('Rules',()=>rulesView()),mk('Show year',toYear)]:[mk('Open',oK),mk('Rules',()=>rulesView())]));const r=[];if(!fut){r.push(mk('Show year',toYear));if(has)r.push(mk('Reset day',()=>resetDay(k,()=>home())))}r.push(mk('Backup',backupUI));b2.replaceChildren(...r)};
+ lg.style.cursor='pointer';lg.onclick=()=>rulesView(null,true);
+ if(!yearMode){const td=new Date();if(Math.abs((y*12+m)-(td.getFullYear()*12+td.getMonth()))>3){nav.style.position='relative';const tp=mk('Today',()=>{SELK=key(new Date());view=new Date(td.getFullYear(),td.getMonth(),1);home()});tp.style.cssText='position:absolute;left:50%;top:calc(100% + 4px);transform:translateX(-50%);padding:4px 16px;font-size:.8rem;border-radius:999px;z-index:3';nav.append(tp)}}
+ const dp=dayPanel(cal,yearMode,yearMode?null:{upd});
+ if(yearMode&&dp){const tp=dp.querySelector('.dpi>div');tp.style.minHeight='30px';tp.style.marginTop='-20px';tp.style.marginBottom='-22px';tp.style.paddingTop=tp.style.paddingBottom='3px';hw.append(nav,tp,cal,dp)}else{hw.append(nav,cal);if(dp)hw.append(dp);if(!yearMode)hw.append(b1)}if(yearMode){tb.style.marginTop='-20px';hw.append(tb)}hw.append(lg,yearMode?bar:b2);show(hw);if(dp&&dp.place)dp.place();if(SLIDEL){SLIDEL=false;slideIn(-1)}if(!yearMode){try{links(cal,y,m);idleSpark(cal)}catch(e){}}
 }
 async function start(){
  try{
