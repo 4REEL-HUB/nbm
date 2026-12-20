@@ -1,10 +1,10 @@
-<!doctype html><html><head><meta charset=utf8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style>
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><link rel="apple-touch-icon" href="apple-touch-icon.png"></head><body>
 <title>Next Best Move</title>
 <meta name="claude:search" content="Next Best Move is a gamified daily journal and habit tracker. You answer one full-screen question at a time, get a score from 1 to 10 with a celebration, and see each day colored on a black month or year calendar.">
-<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Next Best Move"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000"><link rel="apple-touch-icon" href="apple-touch-icon.png">
+<meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-title" content="Next Best Move"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="theme-color" content="#000000">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Lobster&family=Cinzel:wght@700&family=IM+Fell+English&family=Special+Elite&family=Righteous&family=Comfortaa:wght@500;700&family=UnifrakturMaguntia&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet"></head><body>
-
+<link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Lobster&family=Cinzel:wght@700&family=IM+Fell+English&family=Special+Elite&family=Righteous&family=Comfortaa:wght@500;700&family=UnifrakturMaguntia&family=Bricolage+Grotesque:opsz,wght@12..96,200..800&display=swap" rel="stylesheet">
 <style>
 :root{color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
 *{box-sizing:border-box}
@@ -526,7 +526,7 @@ const L={sleep:'Sleep',gym:'Exercise',walk:'Walk',eat:'Eating',smoke:'Pipe-free'
 const has=(a,k)=>k=='sin'?a?.smoke!=null&&a?.porn!=null:a?.[k]!=null;
 const done=date=>Q.every(([k])=>has(days[date],k));
 const ORD=(()=>{try{return JSON.parse(localStorage.getItem('nbm_ord')||'{}')}catch(e){return {}}})();
-const ordNote=(date,p,n)=>{try{const QK=Q.map(q=>q[0]),ks=QK.filter(k=>has(n,k)&&(!has(p,k)||(k=='sin'?['smoke','porn','mast','alc'].some(f=>p?.[f]!==n?.[f]):p[k]!==n[k])));if(!ks.length)return;const base=ORD[date]||QK.filter(k=>has(p,k));ORD[date]=base.filter(k=>!ks.includes(k)).concat(ks);lsSet('nbm_ord',JSON.stringify(ORD))}catch(e){}};
+const ordNote=(date,p,n)=>{try{const QK=Q.map(q=>q[0]),ks=QK.filter(k=>has(n,k)&&(!has(p,k)||(k=='sin'?['smoke','porn','mast','alc'].some(f=>p?.[f]!==n?.[f]):p[k]!==n[k])));if(!ks.length)return;const base=ORD[date]||QK.filter(k=>has(p,k));ORD[date]=base.filter(k=>!ks.includes(k)).concat(ks);localStorage.setItem('nbm_ord',JSON.stringify(ORD))}catch(e){}};
 const ordOf=(a,date)=>{const QK=Q.map(q=>q[0]),o=(ORD[date]||[]).filter(k=>has(a,k));return o.concat(QK.filter(k=>has(a,k)&&!o.includes(k)))};
 const _si=Storage.prototype.setItem;Storage.prototype.setItem=function(k){if(DEMO&&(k=='nbm'||k=='nbm_ord'))return;return _si.apply(this,arguments)};
 let DEMO=null;
@@ -541,7 +541,7 @@ function demoOff(){if(!DEMO)return;days=DEMO.days;col=DEMO.col;for(const k in OR
 function resetDay(date,after){
   const o=el('div',null,'rst-o'),c=el('div',null,'rst-c'),no=el('button','Cancel','',()=>o.remove()),
   yes=el('button','Reset day','rst-y',async()=>{
-   try{if(col)await col.doc(date).delete();else{const m={...days};delete m[date];lsSet('nbm',JSON.stringify(m))}}
+   try{if(col)await col.doc(date).delete();else{const m={...days};delete m[date];localStorage.setItem('nbm',JSON.stringify(m))}}
    catch(e){o.remove();return}
    delete days[date];EVER.delete(date);o.remove();after()});
   c.append(el('h2','Reset day?'),el('p','This clears all answers for this day.'),el('div',null,'rst-b'));c.lastChild.append(no,yes);o.append(c);o.onclick=e=>{if(e.target==o)o.remove()};document.body.append(o)}
@@ -553,8 +553,8 @@ document.addEventListener('pointerdown',e=>{const s=document.querySelector('.slw
 async function quick(date,patch){
  const prev=days[date],y=window.scrollY,nx={...prev,...patch},was=done(date);Object.keys(nx).forEach(k=>{if(nx[k]===null)delete nx[k]});
  ordNote(date,prev,nx);if(Object.keys(nx).length)days[date]=nx;else delete days[date];if(!Object.keys(nx).length)EVER.delete(date);if(!was&&done(date)&&!EVER.has(date))HIDE=date;if(!done(date)&&HIDE==date)HIDE=null;dayView(date,true);window.scrollTo(0,y);
- try{if(Object.keys(nx).length){if(col)await col.doc(date).set(nx);else lsSet('nbm',JSON.stringify(days))}
-  else if(col)await col.doc(date).delete();else lsSet('nbm',JSON.stringify(days))}
+ try{if(Object.keys(nx).length){if(col)await col.doc(date).set(nx);else localStorage.setItem('nbm',JSON.stringify(days))}
+  else if(col)await col.doc(date).delete();else localStorage.setItem('nbm',JSON.stringify(days))}
  catch(e){if(prev)days[date]=prev;else delete days[date];dayView(date,true)}
 }
 function chip(date,k,n,ok,c,a,reopen,ev,keep){
@@ -581,7 +581,7 @@ function chip(date,k,n,ok,c,a,reopen,ev,keep){
   w.addEventListener('pointerup',up);w.addEventListener('pointercancel',up);
   w._r=r;w._setx=setx;w._fire=fire;w._pos=pos;w._back=()=>{SL=null;const v=+r.value;if(keep){c.style.cssText='';w.remove()}else w.replaceWith(c);
    if(days[date]?.[k]!==v){const pr=days[date];ordNote(date,pr,{...pr,[k]:v});days[date]={...pr,[k]:v};c.textContent='\u2605'.repeat(v)+'\u2606'.repeat(5-v);c.style.letterSpacing='.12em';c.classList.remove('mute');
-    (async()=>{try{if(col)await col.doc(date).set(days[date]);else lsSet('nbm',JSON.stringify(days))}catch(e){if(pr)days[date]=pr;else delete days[date]}})();
+    (async()=>{try{if(col)await col.doc(date).set(days[date]);else localStorage.setItem('nbm',JSON.stringify(days))}catch(e){if(pr)days[date]=pr;else delete days[date]}})();
     setTimeout(()=>{if(document.body.contains(c)){const y=window.scrollY;dayView(date,true);window.scrollTo(0,y)}},400)}};SL={date,k};
   if(keep){c.style.cssText='position:absolute;right:14px;top:0;width:60px;height:40px;opacity:0';c.after(w)}else c.replaceWith(w);if(tapV!=null&&days[date]?.[k]!==tapV)quick(date,{[k]:tapV});return}
  let v;
@@ -608,7 +608,7 @@ function sinModal(date){
  const ok=el('button','Confirm','sx-ok',()=>{close();quick(date,{smoke:on.smoke?0:1,porn:on.porn?0:1,mast:on.mast?0:1,alc:n})});
  c.append(x,g,ok);o.append(c);o.onclick=e=>{if(e.target==o)close()};document.body.append(o);paint();
 }
-let RET=null,RETK=null;
+let RET=null,RETK=null,OPEN=true;document.addEventListener('pointerdown',()=>{OPEN=false},true);
 function dayView(date,still){RET=date;
  const a=days[date]||{},box=el('div',null,'q'),next=Q.findIndex(([k])=>!has(a,k)),isToday=date==key(new Date()),dt=new Date(date+'T12:00');
  const head=el('div');head.style.cssText='display:flex;flex-direction:column;gap:4px';
@@ -644,8 +644,8 @@ function dayView(date,still){RET=date;
    const fs=k=='sin'?['smoke','porn','mast','alc']:[k],n={...a};fs.forEach(f=>delete n[f]);
    const had=days[date];if(Object.keys(n).length)days[date]=n;else{delete days[date];EVER.delete(date)}
    dayView(date,true);
-   try{if(Object.keys(n).length){if(col)await col.doc(date).set(n);else lsSet('nbm',JSON.stringify({...days,[date]:n}))}
-    else if(col)await col.doc(date).delete();else{const m={...days};delete m[date];lsSet('nbm',JSON.stringify(m))}}
+   try{if(Object.keys(n).length){if(col)await col.doc(date).set(n);else localStorage.setItem('nbm',JSON.stringify({...days,[date]:n}))}
+    else if(col)await col.doc(date).delete();else{const m={...days};delete m[date];localStorage.setItem('nbm',JSON.stringify(m))}}
    catch(e){days[date]=had;dayView(date,true)}});
   rs.setAttribute('aria-label','Reset '+L[k]);
   rs.style.cssText='position:absolute;left:0;right:0;top:0;bottom:0;background:#36363b;border-color:#36363b;border-radius:14px;display:flex;align-items:center;justify-content:flex-end;padding:0 26px;transition:background .2s;color:#fff;pointer-events:none';
@@ -847,7 +847,7 @@ async function save(date,patch,chain){
  let a;
  try{
   a={...(col?(await col.doc(date).get()).data():days[date]),...patch};
-  if(col)await col.doc(date).set(a);else lsSet('nbm',JSON.stringify({...days,[date]:a}));
+  if(col)await col.doc(date).set(a);else localStorage.setItem('nbm',JSON.stringify({...days,[date]:a}));
  }catch(e){
   show(el('h2','Not saved yet'),el('p','Check your connection, then try again.'),el('button','Try again','',()=>save(date,patch,chain)));return
  }
@@ -865,7 +865,7 @@ function selBar(){
    const o=el('div',null,'rst-o'),c=el('div',null,'rst-c'),no=el('button','Cancel','',()=>o.remove()),
    yes=el('button','Reset '+(sel.size>1?sel.size+' days':'day'),'rst-y',async()=>{
     try{for(const k of sel){if(col)await col.doc(k).delete();delete days[k];EVER.delete(k)}
-     if(!col)lsSet('nbm',JSON.stringify(days))}catch(e){}
+     if(!col)localStorage.setItem('nbm',JSON.stringify(days))}catch(e){}
     sel.clear();o.remove();home()});
    c.append(el('h2','Reset '+(sel.size>1?sel.size+' days':'day')+'?'),el('p','This clears all answers for '+(sel.size>1?'these days.':'this day.')),el('div',null,'rst-b'));c.lastChild.append(no,yes);o.append(c);o.onclick=e=>{if(e.target==o)o.remove()};document.body.append(o)}));
  document.body.append(b)}
@@ -884,117 +884,6 @@ function month(y,m,small,fresh){
  }
  return g
 }
-/* ---- GitHub auto-backup (private repo) ---- */
-const GH_FILE='nbm-backup.json';
-const ghCfg=()=>{try{return JSON.parse(localStorage.getItem('nbm_gh')||'null')}catch(e){return null}};
-const ghSetCfg=c=>{try{if(c)localStorage.setItem('nbm_gh',JSON.stringify(c));else localStorage.removeItem('nbm_gh')}catch(e){}};
-const ghState={status:'off',last:null,err:''};
-try{const s=JSON.parse(localStorage.getItem('nbm_gh_state')||'null');if(s){ghState.last=s.last}}catch(e){}
-const ghSaveState=()=>{try{localStorage.setItem('nbm_gh_state',JSON.stringify({last:ghState.last}))}catch(e){}};
-const ghUrl=c=>'https://api.github.com/repos/'+encodeURIComponent(c.owner)+'/'+encodeURIComponent(c.repo||'nbm-data')+'/contents/'+GH_FILE;
-const ghHdr=c=>({'Authorization':'Bearer '+c.token,'Accept':'application/vnd.github+json','X-GitHub-Api-Version':'2022-11-28'});
-const b64e=s=>{const b=new TextEncoder().encode(s);let r='';for(let i=0;i<b.length;i+=0x8000)r+=String.fromCharCode.apply(null,b.subarray(i,i+0x8000));return btoa(r)};
-const b64d=s=>new TextDecoder().decode(Uint8Array.from(atob(s.replace(/\s/g,'')),c=>c.charCodeAt(0)));
-const withTimeout=(p,ms)=>Promise.race([p,new Promise((_,j)=>setTimeout(()=>j(new Error('timeout')),ms))]);
-let ghSha=null;
-try{ghSha=localStorage.getItem('nbm_gh_sha')}catch(e){}
-const setSha=s=>{ghSha=s;try{if(s)localStorage.setItem('nbm_gh_sha',s);else localStorage.removeItem('nbm_gh_sha')}catch(e){}};
-const isDirty=()=>{try{return localStorage.getItem('nbm_dirty')=='1'}catch(e){return false}};
-const setDirty=v=>{try{if(v)localStorage.setItem('nbm_dirty','1');else localStorage.removeItem('nbm_dirty')}catch(e){}};
-
-async function ghGet(c){
-  const r=await withTimeout(fetch(ghUrl(c)+'?t='+Date.now(),{headers:ghHdr(c),cache:'no-store'}),8000);
-  if(r.status==404)return {exists:false};
-  if(r.status==401||r.status==403)throw new Error('auth');
-  if(!r.ok)throw new Error('http '+r.status);
-  const j=await r.json();
-  let data=null;try{data=JSON.parse(b64d(j.content))}catch(e){throw new Error('bad file')}
-  return {exists:true,sha:j.sha,data};
-}
-async function ghPut(c,payload,retry){
-  const body={message:'Backup '+new Date().toISOString().slice(0,16).replace('T',' '),content:b64e(JSON.stringify(payload))};
-  if(ghSha)body.sha=ghSha;
-  const r=await withTimeout(fetch(ghUrl(c),{method:'PUT',headers:{...ghHdr(c),'Content-Type':'application/json'},body:JSON.stringify(body)}),12000);
-  if(r.status==401||r.status==403)throw new Error('auth');
-  if((r.status==409||r.status==422)&&!retry){const g=await ghGet(c);setSha(g.exists?g.sha:null);return ghPut(c,payload,true)}
-  if(!r.ok)throw new Error('http '+r.status);
-  const j=await r.json();setSha(j.content&&j.content.sha);
-}
-const snapshot=()=>{let ord={};try{ord=JSON.parse(localStorage.getItem('nbm_ord')||'{}')}catch(e){}return {v:1,savedAt:new Date().toISOString(),days:DEMO?DEMO.days:days,ord:DEMO?DEMO.ord:ord}};
-let ghTimer=null,ghBusy=null;
-async function ghPush(){
-  const c=ghCfg();if(!c)return;
-  if(ghBusy){await ghBusy.catch(()=>{});}
-  ghBusy=(async()=>{
-    ghState.status='saving';
-    try{await ghPut(c,snapshot());setDirty(false);ghState.status='ok';ghState.err='';ghState.last=Date.now();ghSaveState()}
-    catch(e){ghState.status='error';ghState.err=e.message=='auth'?'The backup key was refused. It may have expired.':'Backup failed (offline?). It will retry.'}
-  })();
-  return ghBusy;
-}
-function ghSchedule(){
-  setDirty(true);
-  if(!ghCfg())return;
-  clearTimeout(ghTimer);ghTimer=setTimeout(ghPush,2500);
-}
-document.addEventListener('visibilitychange',()=>{if(document.visibilityState=='hidden'&&isDirty()&&ghCfg()){clearTimeout(ghTimer);ghPush()}});
-window.addEventListener('online',()=>{if(isDirty()&&ghCfg())ghPush()});
-function lsSet(k,v){localStorage.setItem(k,v);if(DEMO)return;if(k=='nbm'||k=='nbm_ord')ghSchedule()}
-
-/* Pull from GitHub and merge into local. Returns a short description. */
-async function ghSync(){
-  const c=ghCfg();if(!c)return 'off';
-  ghState.status='saving';
-  const g=await ghGet(c);
-  if(!g.exists){setSha(null);if(Object.keys(days).length){await ghPush();return 'pushed'}ghState.status='ok';return 'empty'}
-  setSha(g.sha);
-  const rd=(g.data&&g.data.days)||{},rord=(g.data&&g.data.ord)||{};
-  const localEmpty=!Object.keys(days).length;
-  if(localEmpty||!isDirty()){
-    days=rd;localStorage.setItem('nbm',JSON.stringify(days));
-    try{const lo=JSON.parse(localStorage.getItem('nbm_ord')||'{}'),m={...rord,...lo};localStorage.setItem('nbm_ord',JSON.stringify(m));Object.assign(ORD,m)}catch(e){}
-    ghState.status='ok';ghState.err='';ghState.last=ghState.last||Date.now();ghSaveState();
-    return localEmpty?'restored':'synced';
-  }
-  days={...rd,...days};localStorage.setItem('nbm',JSON.stringify(days));
-  await ghPush();return 'merged';
-}
-
-/* Settings panel inside "Back up my data" */
-function ghPanel(){
-  const wrap=el('div');wrap.style.cssText='margin-top:18px;padding-top:16px;border-top:1px solid #333;display:flex;flex-direction:column;gap:10px';
-  const h=el('h2','Automatic backup');h.style.textTransform='none';
-  const st=el('p');st.style.cssText='font-size:.9rem;opacity:.85';
-  const fmt=t=>{const d=new Date(t);return d.toLocaleDateString(undefined,{day:'numeric',month:'short'})+', '+d.toLocaleTimeString(undefined,{hour:'2-digit',minute:'2-digit'})};
-  const paint=()=>{const c=ghCfg();
-    if(!c){st.textContent='Off. Your days are only on this phone.';return}
-    if(ghState.status=='error'){st.textContent='⚠️ '+ghState.err;return}
-    if(ghState.status=='saving'){st.textContent='Saving to GitHub…';return}
-    st.textContent='✅ On. Every change is saved to your private repo "'+(c.repo||'nbm-data')+'".'+(ghState.last?' Last saved: '+fmt(ghState.last)+'.':'')};
-  paint();const iv=setInterval(()=>{if(!wrap.isConnected)return clearInterval(iv);paint()},1000);
-  const inp=(ph,type)=>{const i=document.createElement('input');i.placeholder=ph;i.type=type||'text';i.autocapitalize='off';i.autocomplete='off';i.spellcheck=false;i.style.cssText='font:inherit;font-size:16px;padding:12px 14px;border-radius:12px;border:1px solid #333;background:#0d0d0d;color:#f4f4f4;width:100%';return i};
-  const c0=ghCfg();
-  const u=inp('GitHub username');if(c0)u.value=c0.owner;
-  const t=inp(c0?'Backup key (saved, paste to replace)':'Backup key (github_pat_…)','password');
-  const msg=el('p');msg.style.cssText='min-height:1.2em;font-size:.9rem;opacity:.85';
-  const go=el('button',c0?'Update and sync now':'Turn on automatic backup','rst-y',async()=>{
-    if(DEMO){msg.textContent='Leave demo data first.';return}
-    const owner=u.value.trim().replace(/^@/,''),token=(t.value.trim()||(c0&&c0.token)||'');
-    if(!owner||!token){msg.textContent='Fill in both fields.';return}
-    go.disabled=true;msg.textContent='Connecting…';
-    const prev=ghCfg();ghSetCfg({owner,token,repo:'nbm-data'});
-    try{const r=await ghSync();
-      msg.textContent=r=='restored'?'Connected. Your days were restored from GitHub.':r=='pushed'?'Connected. Your days are now backed up.':r=='merged'?'Connected. Phone and backup merged.':'Connected. Backup is on.';
-      t.value='';paint();setTimeout(()=>{try{home()}catch(e){}},900);
-    }catch(e){ghSetCfg(prev);msg.textContent=e.message=='auth'?'GitHub refused the key. Check that it has access to nbm-data with Contents: read and write.':e.message=='http 404'?'Repo not found. Check the username and that the repo is called nbm-data.':'Could not reach GitHub. Check your connection and try again.';}
-    go.disabled=false;
-  });
-  go.style.cssText='background:#2f7bff;border-color:#2f7bff;color:#fff;font-weight:700';
-  wrap.append(h,st,u,t,go,msg);
-  if(c0){const off=el('button','Turn off on this phone','',()=>{ghSetCfg(null);setSha(null);paint();msg.textContent='Backup is off on this phone. Your GitHub copy stays as it is.'});wrap.append(off)}
-  return wrap;
-}
-
 function backupUI(){
  const CODE={sleep:'z',gym:'x',walk:'w',eat:'e',dance:'d',smoke:'p',porn:'s',mast:'g',alc:'b'},BYC=Object.fromEntries(Object.entries(CODE).map(([a,b])=>[b,a])),
  KM={smoke:'pipe',porn:'scroll',mast:'grain',alc:'goblet'},RM=Object.fromEntries(Object.entries(KM).map(([a,b])=>[b,a])),
@@ -1019,7 +908,7 @@ function backupUI(){
  const o=el('div',null,'rst-o'),c=el('div',null,'rst-c'),msg=el('p'),col2=(...x)=>{const d=el('div');d.style.cssText='display:flex;flex-direction:column;gap:8px;margin-top:14px';d.append(...x);return d};
  c.style.cssText+=';max-width:360px;max-height:90vh;overflow-y:auto';msg.style.cssText='min-height:1.2em;opacity:.85;font-size:.9rem';
  const close=()=>o.remove(),nDays=()=>Object.keys(days).filter(d=>days[d]&&Object.keys(days[d]).length).length;
- const write=async(chg)=>{const ks=Object.keys(chg);if(col){for(let i=0;i<ks.length;i+=20)await Promise.all(ks.slice(i,i+20).map(k=>col.doc(k).set(chg[k])))}for(const k of ks)days[k]=chg[k];if(!col)lsSet('nbm',JSON.stringify(days))};
+ const write=async(chg)=>{const ks=Object.keys(chg);if(col){for(let i=0;i<ks.length;i+=20)await Promise.all(ks.slice(i,i+20).map(k=>col.doc(k).set(chg[k])))}for(const k of ks)days[k]=chg[k];if(!col)localStorage.setItem('nbm',JSON.stringify(days))};
  const ask=(title,text,opts)=>new Promise(res=>{const o2=el('div',null,'rst-o'),c2=el('div',null,'rst-c');o2.style.zIndex=60;const bs=opts.map(([l,v,cl])=>el('button',l,cl||'',()=>{o2.remove();res(v)}));c2.append(el('h2',title),el('p',text),col2(...bs));o2.append(c2);document.body.append(o2)});
  const load=async data=>{
   const add={},conf={};let same0=0;
@@ -1047,7 +936,7 @@ function backupUI(){
  det.append(sm,ta,col2(cp,ld));
  const x=el('button','Close','',close);
  const dmw=el('div');dmw.style.cssText='margin-top:16px;padding-top:12px;border-top:1px solid #333';const dmb=el('button',DEMO?'Back to my data':'Load demo data','',()=>{close();DEMO?demoOff():demoOn()});dmw.append(el('p',DEMO?'You are looking at demo data.':'Made-up data to try the milestone animations. Your own data is not touched.'),col2(dmb));
- c.append(el('h2','Backup'),el('p',nDays()+(nDays()==1?' day':' days')),ghPanel(),el('h2','Backup file'),col2(dl,up),det,dmw,msg,col2(x),fi);
+ c.append(el('h2','Backup'),el('p',nDays()+(nDays()==1?' day':' days')),col2(dl,up),det,dmw,msg,col2(x),fi);
  o.append(c);o.onclick=e=>{if(e.target==o)close()};document.body.append(o)}
 function rulesView(back){const bf=typeof back=='function'?back:null;
  const b=el('div',null,'q');b.style.gap='6px';
@@ -1225,6 +1114,7 @@ function dayPanel(cal,small,opts){
  ['pointerup','pointercancel'].forEach(t=>cal.addEventListener(t,()=>{down=false;const c=cur;if(!c)return;if(focus._pk){clearTimeout(focus._ft2);fill(focus._pk);focus._pk=null}stopStream(false);cal.classList.remove('drag');clearTimeout(snapT);cancelAnimationFrame(raf);ring.style.transition=SPR;const [qx,qy]=cen(c);put(qx,qy);clearTimeout(c._ht);const tap=performance.now()-(c._ft||0)<220;c.classList.remove('hold');if(tap&&c.animate&&!reduce){const hs=parseFloat(c.style.getPropertyValue('--hs'))||(small?1.5:1.3);c.animate([{transform:'scale('+(1+(hs-1)*.4)+')'},{transform:'scale('+(hs*1.03)+')',offset:.35},{transform:'scale(.98)',offset:.68},{transform:'scale(1.06)'}],{duration:320,easing:'cubic-bezier(.3,.7,.4,1)'})}}));
  cal.addEventListener('click',e=>{if(e.detail===0){const b=e.target.closest&&e.target.closest(SEL);if(b)focus(b)}});
  if(small){const ty0=YV,tk0=RETK&&RETK.slice(0,4)==String(ty0)?RETK:ty0==new Date().getFullYear()?key(new Date()):ty0+'-01-01',c0=cal.querySelector('i[data-k="'+tk0+'"]');if(c0){cur=c0;curK=tk0;c0.classList.add('fx');c0.style.zIndex=++ZC;fill(tk0);wrap.classList.add('on');wrap.place=()=>{build();const g=GM.get(c0);if(!g)return;const a=days[tk0],dn=!!a&&done(tk0),s=dn?Math.floor(val(a,tk0)+1e-9):0;tint(c0,s,!!a&&!dn);rx=tx=g.x;ry=ty=g.y;ring.style.transition='none';put(rx,ry);void ring.offsetWidth;ring.style.opacity=1;shown=true;ring.style.transition=SPR}}}
+ if(!small){const od=e=>{if(!cal.isConnected){document.removeEventListener('pointerdown',od);return}if(!cur)return;const t=e.target;if(cal.contains(t)||wrap.contains(t))return;for(let n=t;n&&n!==document.documentElement;n=n.parentElement){if(n.onclick||(n.matches&&n.matches('button,a,input,select,textarea,label,canvas,[role=button],.slw')))return}deselect()};document.addEventListener('pointerdown',od)}
  if(!small&&RETK){const c1=cal.querySelector('[data-k="'+RETK+'"]');if(c1)wrap.place=()=>{build();QT=true;try{focus(c1)}finally{QT=false}rx=tx;ry=ty;ring.style.transition='none';put(rx,ry);void ring.offsetWidth;ring.style.opacity=1;shown=true;ring.style.transition=SPR}}
  return wrap
 }
@@ -1320,7 +1210,7 @@ function yearMap(y){
     if(k==tk)c.style.boxShadow='inset 0 0 0 1px #fff'}
    w.append(c)}}
  return w}
-function home(fresh){HIDE=null;RETK=RET;RET=null;if(RETK&&!yearMode){const d=new Date(RETK+'T12:00');if(d.getFullYear()!=view.getFullYear()||d.getMonth()!=view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1)}
+function home(fresh){HIDE=null;RETK=RET||(OPEN&&!DEMO?key(new Date()):null);RET=null;if(RETK&&!yearMode){const d=new Date(RETK+'T12:00');if(d.getFullYear()!=view.getFullYear()||d.getMonth()!=view.getMonth())view=new Date(d.getFullYear(),d.getMonth(),1)}
  sel.clear();selBar();
  const y=yearMode?YV:view.getFullYear(),m=view.getMonth(),name=i=>new Date(y,i,1).toLocaleString('en-GB',{month:yearMode?'short':'long'});
  const move=n=>()=>{if(yearMode)YV=y+n;else view=new Date(y,m+n,1);home()};
@@ -1344,18 +1234,21 @@ function home(fresh){HIDE=null;RETK=RET;RET=null;if(RETK&&!yearMode){const d=new
  if(yearMode&&dp){const tp=dp.querySelector('.dpi>div');tp.style.minHeight='30px';tp.style.marginTop='-20px';tp.style.marginBottom='-22px';tp.style.paddingTop=tp.style.paddingBottom='3px';hw.append(nav,tp,cal,dp)}else{hw.append(nav,cal);if(dp)hw.append(dp)}if(yearMode){tb.style.marginTop='-20px';hw.append(tb)}hw.append(lg,bar);show(hw);if(dp&&dp.place)dp.place();if(SLIDEL){SLIDEL=false;slideIn(-1)}if(!yearMode){try{links(cal,y,m);idleSpark(cal)}catch(e){}}
 }
 async function start(){
- try{days=JSON.parse(localStorage.getItem('nbm'))||{}}catch(e){days={}}
- try{localStorage.setItem('nbm_demo_gone','1')}catch(e){}
- if(!ghCfg()){home();return}
- if(!Object.keys(days).length){
-  show(el('p','Loading your days…'));
-  try{await ghSync()}catch(e){}
-  home();return}
- home();
- const before=JSON.stringify(days);
- try{await ghSync();if(!DEMO&&JSON.stringify(days)!==before)home()}catch(e){ghState.status='error';ghState.err=e.message=='auth'?'The backup key was refused. It may have expired.':'Could not reach GitHub. Your days are safe on this phone.'}
+ try{
+  const db=await window.claude?.use('db'),user=await window.claude?.use('user'),id=await user?.id();
+  if(db&&id){col=db.collection('data/users/'+id);(await col.get()).docs.forEach(d=>days[d.id]=d.data())}
+  else{try{days=JSON.parse(localStorage.getItem('nbm'))||{}}catch(e){}}
+ }catch(e){show(el('p','Your days could not load.'),el('button','Try again','',()=>location.reload()));return}
+ try{
+  if(!localStorage.getItem('nbm_demo_gone')){
+   for(const k of Object.keys(days))if(k.startsWith('2026-11-')){delete days[k];try{if(col)await col.doc(k).delete()}catch(e){}}
+   if(!col)localStorage.setItem('nbm',JSON.stringify(days));
+   localStorage.setItem('nbm_demo_gone','1')
+  }
+ }catch(e){}
+ home()
 }
+try{navigator.storage?.persist?.()}catch(e){}
 start();
 </script>
-
 </body></html>
