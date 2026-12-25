@@ -422,7 +422,7 @@ function tally(date,instant){HIDE=null;EVER.add(date);
  box.style.gap='8px';box.style.justifyContent='flex-start';box.style.marginTop='-6px';list.style.marginTop='18px';wordEl.style.maxHeight='none';quoteEl.style.minHeight='0';bar.append(fill);num.style.position='relative';num.style.zIndex=2;
  const btn=el('button','Skip','',()=>{if(finished)home(date);else{skipped=true}}),backB=el('button','Back','',()=>dayView(date));backB.hidden=true;
  box.append(el('h2',new Date(date+'T12:00:00').toLocaleDateString('en-GB',{weekday:'long',day:'numeric',month:'long'})),num,bar,wordEl,quoteEl,list);show(box,backB,btn);
- const sq=ordOf(days[date],date),IR=Object.fromEntries(r.items.map(([k,g,m,lb,nt])=>[k,[lb||L[k],g,m,0,nt]])),PR=r.pen.length?r.pen.map(([n,x,note])=>[n+' ('+note+')',-x,x,1]):[['The Shepherd',0,0,2]];if(!sq.includes('sin'))sq.push('sin');
+ const sq=ordOf(days[date],date),IR=Object.fromEntries(r.items.map(([k,g,m,lb,nt])=>[k,[lb||L[k],g,m,0,nt]])),PR=r.pen.length?r.pen.map(([n,x,note])=>[n,-x,x,1,note.split(', ').map(t=>t.charAt(0).toUpperCase()+t.slice(1))]):[['The Shepherd',0,0,2]];if(!sq.includes('sin'))sq.push('sin');
  const rows=[['Showed up',BASE,BASE,0]].concat(sq.flatMap(k=>k=='sin'?PR:IR[k]?[IR[k]]:[]));
  const tapSkip=()=>{if(!box.isConnected){document.removeEventListener('pointerdown',tapSkip,true);return}if(!finished)skipped=true};setTimeout(()=>document.addEventListener('pointerdown',tapSkip,true),150);
  let i=0,value=1;
