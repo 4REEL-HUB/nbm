@@ -254,8 +254,7 @@ function pens(a,date){
   const x=Math.min(6,base*MULT_H[Math.min(hc,3)]);
   out.push(['Goblet',x,g+' goblets, '+hc+(hc==1?' heavy night':' heavy nights')+' in 60 days'])
  }
- let sa=0;
- for(const r of out)if(r[0]=='Pipe'||r[0]=='Goblet'){const room=SACAP-sa;if(r[1]>room){r[1]=Math.max(0,room);r[2]+=', cap reached'}sa+=r[1]}
+ {const pg=out.filter(r=>r[0]=='Pipe'||r[0]=='Goblet'),t=pg.reduce((q,r)=>q+r[1],0);if(t>SACAP+1e-9){const f=SACAP/t;for(const r of pg){r[1]*=f;r[2]+=', cap reached'}}}
  let tot=0;
  for(const r of out){const room=SINCAP-tot;if(r[1]>room){r[1]=Math.max(0,room);r[2]+=', overall cap reached'}tot+=r[1]}
  return out.filter(r=>r[1]>0)
