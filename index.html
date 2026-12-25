@@ -237,7 +237,7 @@ function bkBtn(cb){const b=el('button','Backup','',cb);b.style.cssText+=';-webki
  ['pointerup','pointercancel','pointerleave'].forEach(n=>b.addEventListener(n,cancel));
  b.addEventListener('click',e=>{if(fired){fired=0;e.stopImmediatePropagation();e.preventDefault()}},true);
  b.addEventListener('contextmenu',e=>e.preventDefault());return b}
-const LIGHT=[0,.1,.2,.5],MULT_L=[0,1,1.5,2,3,4],MULT_H=[0,1,1.5,2],SINCAP=7;
+const LIGHT=[0,.1,.2,.5],MULT_L=[0,1,1.5,2,3,4],MULT_H=[0,1,1.5,2],SINCAP=7,SACAP=4.5;const PSHARE=.65;
 const fmt=x=>String(Math.round(x*100)/100);
 const alcWin=(date,n,min)=>{let c=0;for(let i=0;i<n;i++)if((days[shiftKey(date,i)]?.alc||0)>=min)c++;return c};
 function pens(a,date){
@@ -248,10 +248,12 @@ function pens(a,date){
  const g=a.alc||0;
  if(g>=1&&g<=3){const c=alcWin(date,7,1);out.push(['Goblet',LIGHT[g]*MULT_L[Math.min(c,5)],g+(g==1?' goblet':' goblets')+', day '+c+' this week'])}
  if(g>=4){
-  const base=g==4?1.5:g==5?2.25:g<=7?3:4,hc=alcWin(date,60,4),bc=alcWin(date,60,5);
-  const x=Math.min(6,base*MULT_H[Math.min(hc,3)]*(g>=5&&bc>=2?1.5:1));
+  const base=g==4?1.5:g==5?2.25:g<=7?3:4,hc=alcWin(date,60,4);
+  const x=Math.min(6,base*MULT_H[Math.min(hc,3)]);
   out.push(['Goblet',x,g+' goblets, '+hc+(hc==1?' heavy night':' heavy nights')+' in 60 days'])
  }
+ let sa=0;
+ for(const r of out)if(r[0]=='Pipe'||r[0]=='Goblet'){const room=SACAP-sa;if(r[1]>room){r[1]=Math.max(0,room);r[2]+=', cap reached'}sa+=r[1]}
  let tot=0;
  for(const r of out){const room=SINCAP-tot;if(r[1]>room){r[1]=Math.max(0,room);r[2]+=', overall cap reached'}tot+=r[1]}
  return out.filter(r=>r[1]>0)
@@ -259,7 +261,10 @@ function pens(a,date){
 function calc(a,date){
  const items=[];let sum=0;
  for(const k in W){if(k=='gym'){const q=gymPts(a,date),g=r1(q.g);sum+=g;items.push([k,g,q.max,null,q.notes]);continue}const f=frac(a,k,date),g=r1(W[k]*f);sum+=g;const nt=NOTE[k]&&NOTE[k](a,date),sl=Array.isArray(nt);items.push([k,g,W[k],(sl?nt[0]:nt)||null,sl?(nt[1]?[nt[1]]:null):null])}
- const pen=pens(a,date).map(([n,x,note])=>[n,r1(x),note]).filter(r=>r[1]>0),total=pen.reduce((s,r)=>s+r[1],0);
+ const pen=pens(a,date).map(([n,x,note])=>[n,r1(x),note]).filter(r=>r[1]>0);
+ {const lim=PSHARE*(BASE+sum),t0=pen.reduce((s,r)=>s+r[1],0);if(t0>lim+1e-9){const f=lim/t0;for(const r of pen){r[1]=r1(r[1]*f);r[2]+=', capped at 65%'}}}
+ for(let i=pen.length-1;i>=0;i--)if(pen[i][1]<=0)pen.splice(i,1);
+ const total=pen.reduce((s,r)=>s+r[1],0);
  return {items,pen,v:Math.min(10,Math.max(1,r1(1+BASE+sum-total)))}
 }
 const val=(a,date)=>calc(a,date).v;
@@ -966,7 +971,7 @@ function rulesView(back,toSt){let rv=null;
   el('h3','Rest day'),N('Depends on workouts in a row before it. 1st rest day, 2nd rest day.'),
   list(R('1 workout','+1.0, 0','#e8c930'),R('2 in a row','+1.6, +0.3','#e8c930'),R('3 in a row','+1.8, +0.6','#e8c930'),R('4 or more in a row','+2.0, +1.0',G),R('3rd day without exercise','0',Rd)),
   N('No exercise and no valid rest: 0.'));
- b.append(H('What loses you points'),N('Rounded to 0.1. Score never drops below 1.0. Total penalties are capped at 7.0.'));
+ b.append(H('What loses you points'),N('Rounded to 0.1. Score never drops below 1.0. Total penalties are capped at 7.0, and never take more than 65% of the points you earned that day.'));
  b.append(el('h3',NM('porn')),N('Last 60 days.'),
   list(R('1st time','−0.1',Rd),R('2nd','−0.6',Rd),R('3rd','−1.4',Rd),R('4th','−2.2',Rd),R('5th','−2.8',Rd),R('6th or more','−3.4',Rd)));
  b.append(el('h3',NM('mast')),N('Days in a row.'),
@@ -982,7 +987,7 @@ function rulesView(back,toSt){let rv=null;
   list(R('1 day','×1'),R('2 days','×1.5'),R('3 days','×2'),R('4 days','×3'),R('5 days or more','×4')),
   N('For 4 or more, multiplied by nights of 4 or more in the last 60 days:'),
   list(R('1 night','×1'),R('2 nights','×1.5'),R('3 nights or more','×2')),
-  N('Extra ×1.5 if tonight is 5 or more and at least 2 nights in the last 60 days were 5 or more. One night costs at most 6.0.'));
+  N('Pipe and Goblet together are capped at 4.5 per day.'));
  const Y=new Date().getFullYear(),fd=k=>{const d=new Date(k+'T12:00:00');return d.toLocaleDateString('en-GB',d.getFullYear()<Y?{day:'numeric',month:'short',year:'numeric'}:{day:'numeric',month:'short'})},
  dd=x=>x+(x==1?' day':' days'),
  stk=['smoke','porn','mast','alc'].map(k=>{const l=NM(k);const na=!firstD(k),n=streak(k),bt=bestRun(k),w=el('div'),sl=Object.keys(days).filter(d=>slipD(d,k)).sort(),pr=!!bt&&bt.n>0;w.style.cssText='display:grid;grid-template-columns:48px 6.5em 1fr;gap:0 10px;padding:7px 6px;font-size:.92rem';
